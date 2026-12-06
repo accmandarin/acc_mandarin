@@ -26,45 +26,403 @@
 </div>
 
 <section class="section">
-<!--
- <div class="content1" >
-		<h2 >主日學歷史課程</h2>
-		<p>我們相信每一個基督徒必須不斷成長，通過教導、訓誨、活用神的話語、個人輔導和忠心的事奉轉化成基督的門徒。 （以弗所書 4:1-3，15-16)</p>
-		<p>因此我們著重於每主日的主日學課程，使每一個教會的弟兄姊妹及朋友能更深地從聖經上學習，更加認識神！ 以下是我們歷年來的課程內容介紹。</p>
-		</p>
-    </div>
--->
+
+<!-- PDF.js Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <style>
-  .responsive-iframe-container {
+/* PDF Reader */
+.pdf-reader {
     width: 100%;
-    max-width: 1200px; /* Prevents it from getting too wide on large monitors */
-    margin: 0 auto;    /* Centers the iframe */
-  }
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 10px;
+    box-sizing: border-box;
+    background: #eeeeF3;
+    border-radius: 10px;
+}
 
-  .responsive-iframe-container iframe {
+/* Toolbar */
+.pdf-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #30205c;
+    border-radius: 8px;
+    color: white;
+}
+
+.pdf-toolbar button {
+    border: none;
+    border-radius: 5px;
+    padding: 8px 13px;
+    background: #ffffff;
+    color: #30205c;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.pdf-toolbar button:hover {
+    background: #dcd2f5;
+}
+
+.pdf-toolbar button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pdf-page-info {
+    color: white;
+    font-size: 14px;
+    padding: 0 8px;
+}
+
+.pdf-toolbar input {
+    width: 48px;
+    padding: 7px 3px;
+    text-align: center;
+    border: none;
+    border-radius: 4px;
+}
+
+/* PDF Display */
+.pdf-display {
     width: 100%;
-    height: 800px;     /* Adjust height based on your content length */
-    border: none;      /* Removes the default ugly border */
+    height: 800px;
+    overflow: auto;
+    margin-top: 10px;
+    background: #777;
+    text-align: center;
+    border-radius: 6px;
+}
+
+#pdf-canvas {
     display: block;
-  }
+    margin: 10px auto;
+    max-width: 100%;
+    height: auto;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+.pdf-status {
+    text-align: center;
+    padding: 15px;
+    color: #444;
+    font-size: 14px;
+}
+
+.pdf-download {
+    text-align: center;
+    margin: 15px;
+}
+
+.pdf-download a {
+    display: inline-block;
+    background: #4B0082;
+    color: white;
+    text-decoration: none;
+    padding: 11px 24px;
+    border-radius: 6px;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+
+    .pdf-reader {
+        padding: 5px;
+        margin: 10px auto;
+    }
+
+    .pdf-toolbar {
+        gap: 6px;
+        padding: 10px 5px;
+    }
+
+    .pdf-toolbar button {
+        padding: 9px 11px;
+        font-size: 14px;
+    }
+
+    .pdf-display {
+        height: 75vh;
+        min-height: 450px;
+        max-height: 750px;
+    }
+
+    .pdf-page-info {
+        font-size: 13px;
+    }
+}
 </style>
 
-<div class="responsive-iframe-container">
-  <iframe 
-    src="https://mandarin.austinchinesechurch.org/SS_PDF/currentquarter.pdf"
-    height="750px"
-    style="border: none;"
-    title="冬季成人主日學課程簡介">
-    <p>您的瀏覽器無法直接預覽 PDF，請<a href="https://mandarin.austinchinesechurch.org/SS_PDF/currentquarter.pdf" target="_blank" rel="noopener">點此開啟或下載課程簡介</a>。</p>
-  </iframe>
-<!--
-  <p style="text-align: center; margin-top: 12px; ">
-    手機瀏覽若無法完整滑動，請<a href="https://mandarin.austinchinesechurch.org/SS_PDF/currentquarter.pdf" target="_blank" rel="noopener" style="text-decoration: underline;">點此在新視窗開啟或下載 PDF</a>
-  </p>
--->
+<!-- PDF Reader -->
+<div class="pdf-reader">
+
+    <!-- Toolbar -->
+    <div class="pdf-toolbar">
+
+        <button id="prev-page" disabled>
+            ❮ 上一頁
+        </button>
+
+        <span class="pdf-page-info">
+            <input type="number" id="page-num"
+                   value="1" min="1">
+            / <span id="page-count">--</span>
+        </span>
+
+        <button id="next-page" disabled>
+            下一頁 ❯
+        </button>
+
+        <button id="zoom-out">－</button>
+        <button id="zoom-in">＋</button>
+        <button id="fit-width">適合寬度</button>
+        <button id="pdf-fullscreen">全螢幕</button>
+
+    </div>
+
+    <!-- PDF Display -->
+    <div class="pdf-display" id="pdf-display">
+
+        <canvas id="pdf-canvas"></canvas>
+
+        <div class="pdf-status" id="pdf-status">
+            正在載入 PDF 課程簡介...
+        </div>
+
+    </div>
+
+    <!-- Download -->
+    <div class="pdf-download">
+        <a href="https://mandarin.austinchinesechurch.org/SS_PDF/currentquarter.pdf"
+           target="_blank" rel="noopener">
+            ⬇ 開啟或下載 PDF
+        </a>
+    </div>
 
 </div>
+
+<script>
+(function () {
+
+    const PDF_URL =
+        'https://mandarin.austinchinesechurch.org/SS_PDF/currentquarter.pdf';
+
+    const pdfjsLib = window.pdfjsLib;
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    let pdfDoc = null;
+    let pageNum = 1;
+    let scale = 1;
+    let renderTask = null;
+
+    const canvas = document.getElementById('pdf-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const display = document.getElementById('pdf-display');
+    const status = document.getElementById('pdf-status');
+
+    const pageInput = document.getElementById('page-num');
+    const pageCount = document.getElementById('page-count');
+
+    const prevBtn = document.getElementById('prev-page');
+    const nextBtn = document.getElementById('next-page');
+
+    function updateButtons() {
+        prevBtn.disabled = pageNum <= 1;
+        nextBtn.disabled = !pdfDoc ||
+                           pageNum >= pdfDoc.numPages;
+    }
+
+    async function renderPage(num) {
+
+        if (!pdfDoc) return;
+
+        if (renderTask) {
+            renderTask.cancel();
+            renderTask = null;
+        }
+
+        status.textContent = '正在顯示第 ' + num + ' 頁...';
+
+        try {
+
+            const page = await pdfDoc.getPage(num);
+
+            const baseViewport = page.getViewport({scale: 1});
+
+            const availableWidth =
+                Math.max(100, display.clientWidth - 24);
+
+            const fitScale = availableWidth / baseViewport.width;
+
+            const finalScale = fitScale * scale;
+
+            const viewport =
+                page.getViewport({scale: finalScale});
+
+            const outputScale =
+                Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width =
+                Math.floor(viewport.width * outputScale);
+
+            canvas.height =
+                Math.floor(viewport.height * outputScale);
+
+            canvas.style.width = viewport.width + 'px';
+            canvas.style.height = viewport.height + 'px';
+
+            const transform = outputScale !== 1
+                ? [outputScale, 0, 0, outputScale, 0, 0]
+                : null;
+
+            renderTask = page.render({
+                canvasContext: ctx,
+                viewport: viewport,
+                transform: transform
+            });
+
+            await renderTask.promise;
+
+            renderTask = null;
+
+            status.style.display = 'none';
+
+            pageNum = num;
+            pageInput.value = num;
+
+            updateButtons();
+
+        } catch (error) {
+
+            if (error.name !== 'RenderingCancelledException') {
+                console.error(error);
+                status.style.display = 'block';
+                status.textContent = 'PDF 頁面顯示失敗。';
+            }
+
+        }
+    }
+
+    // Previous page
+    prevBtn.addEventListener('click', function () {
+        if (pageNum > 1) {
+            renderPage(pageNum - 1);
+        }
+    });
+
+    // Next page
+    nextBtn.addEventListener('click', function () {
+        if (pdfDoc && pageNum < pdfDoc.numPages) {
+            renderPage(pageNum + 1);
+        }
+    });
+
+    // Page number input
+    pageInput.addEventListener('change', function () {
+
+        if (!pdfDoc) return;
+
+        let num = parseInt(this.value, 10);
+
+        if (isNaN(num)) num = 1;
+
+        num = Math.max(1, Math.min(num, pdfDoc.numPages));
+
+        renderPage(num);
+    });
+
+    // Zoom in
+    document.getElementById('zoom-in')
+        .addEventListener('click', function () {
+
+            scale = Math.min(scale + 0.2, 3);
+            renderPage(pageNum);
+
+        });
+
+    // Zoom out
+    document.getElementById('zoom-out')
+        .addEventListener('click', function () {
+
+            scale = Math.max(scale - 0.2, 0.5);
+            renderPage(pageNum);
+
+        });
+
+    // Fit width
+    document.getElementById('fit-width')
+        .addEventListener('click', function () {
+
+            scale = 1;
+            renderPage(pageNum);
+
+        });
+
+    // Fullscreen
+    document.getElementById('pdf-fullscreen')
+        .addEventListener('click', async function () {
+
+            try {
+                if (!document.fullscreenElement) {
+                    await display.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch (error) {
+                console.error('Fullscreen unavailable:', error);
+            }
+
+        });
+
+    // Load PDF
+    pdfjsLib.getDocument({
+        url: PDF_URL
+    }).promise.then(function (pdf) {
+
+        pdfDoc = pdf;
+
+        pageCount.textContent = pdf.numPages;
+
+        status.style.display = 'none';
+
+        renderPage(1);
+
+    }).catch(function (error) {
+
+        console.error('PDF loading error:', error);
+
+        status.style.display = 'block';
+
+        status.textContent =
+            'PDF 載入失敗，請檢查 PDF 網址或伺服器 CORS 設定。';
+
+    });
+
+    // Responsive resize
+    let resizeTimer;
+
+    window.addEventListener('resize', function () {
+
+        clearTimeout(resizeTimer);
+
+        resizeTimer = setTimeout(function () {
+            renderPage(pageNum);
+        }, 250);
+
+    });
+
+})();
+</script>
+
 
   </section>
 
