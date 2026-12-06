@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BPWD019MEY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BPWD019MEY');
+</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>奧斯汀華人教會華語堂主日學課程</title>
+  <link rel="stylesheet" href="css/ss.css" />
+
+
+</head>
+<body>
+<!-- 主選單內容載入 -->
+<div id="content-container">
+	<!-- 主選單內容載入 -->
+</div>
+
+<section class="section">
+<!--
+ <div class="content1" >
+		<h2 >主日學歷史課程</h2>
+		<p>我們相信每一個基督徒必須不斷成長，通過教導、訓誨、活用神的話語、個人輔導和忠心的事奉轉化成基督的門徒。 （以弗所書 4:1-3，15-16)</p>
+		<p>因此我們著重於每主日的主日學課程，使每一個教會的弟兄姊妹及朋友能更深地從聖經上學習，更加認識神！ 以下是我們歷年來的課程內容介紹。</p>
+		</p>
+    </div>
+-->
+
+<style>
+  .responsive-iframe-container {
+    width: 100%;
+    max-width: 1200px; /* Prevents it from getting too wide on large monitors */
+    margin: 0 auto;    /* Centers the iframe */
+  }
+
+  .responsive-iframe-container iframe {
+    width: 100%;
+    height: 800px;     /* Adjust height based on your content length */
+    border: none;      /* Removes the default ugly border */
+    display: block;
+  }
+</style>
+
+<div class="responsive-iframe-container">
+  <iframe 
+    src="https://mandarin.austinchinesechurch.org/SS_PDF/currentquarter.pdf"
+    height="750px"
+    style="border: none;"
+    title="冬季成人主日學課程簡介">
+    <p>您的瀏覽器無法直接預覽 PDF，請<a href="https://mandarin.austinchinesechurch.org/SS_PDF/currentquarter.pdf" target="_blank" rel="noopener">點此開啟或下載課程簡介</a>。</p>
+  </iframe>
+<!--
+  <p style="text-align: center; margin-top: 12px; ">
+    手機瀏覽若無法完整滑動，請<a href="https://mandarin.austinchinesechurch.org/SS_PDF/currentquarter.pdf" target="_blank" rel="noopener" style="text-decoration: underline;">點此在新視窗開啟或下載 PDF</a>
+  </p>
+-->
+
+</div>
+
+  </section>
+
+  <footer>
+	<h3 style="padding-bottom:0px;">奧斯汀華人教會<br>Austin Chinese Church</h3>
+	<p>11118 Dessau Road, Austin, TX 78754<br>Phone: 512-339-8675<br>
+	For Donation Checks, please send to secure P.O Box<br>
+	Austin Chinese Church, P.O.Box 200055, Austin, Texas, 78720<br>
+	<a style="color: white; background-color: transparent; text-decoration: underline;" href="mailto:contact@austinchinesechurch.org">contact@austinchinesechurch.org</a></p>
+	<p class="copyright">© Austin Chinese Church. 2025. All rights reserved.</p>
+  </footer>
+ 
+<!-- 獲取主選單(header.html)檔案的內容 -->
+<script>
+  // 獲取外部檔案的內容
+  fetch('header.html')
+    .then(response => {
+      // 確保回應成功
+      if (!response.ok) {
+        throw new Error('無法載入檔案');
+      }
+      // 將回應解析為純文字
+      return response.text();
+    })
+    .then(htmlText => {
+      // 找到容器元素並將獲取的 HTML 文字設定為其內容
+      document.getElementById('content-container').innerHTML = htmlText;
+    })
+    .catch(error => {
+      console.error('載入內容時出錯:', error);
+      document.getElementById('content-container').innerHTML = '<p>載入內容失敗。</p>';
+    });
+</script>
+
+  <script>
+    function toggleMenu() {
+      document.querySelector("nav").classList.toggle("active");
+    }
+
+    // Intersection Observer 逐一動畫
+    const cards = document.querySelectorAll(".card");
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          // 依序延遲
+          setTimeout(() => {
+            entry.target.classList.add("show");
+          }, index * 300);
+          obs.unobserve(entry.target); // 只執行一次
+        }
+      });
+    }, { threshold: 0.3 });
+
+    cards.forEach(card => observer.observe(card));
+  </script>
+  
+
+</body>
+</html>
