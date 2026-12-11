@@ -124,6 +124,14 @@ body { font-family: Arial, sans-serif; line-height: 1.6; }
 	  text-decoration: none;
 	  justify-content: left;
     }
+    .cardy {
+	  text-align: center;
+      background: #fff; width: 450px; padding: 20px;
+      border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+      opacity: 0; transform: translateY(50px);
+	  text-decoration: none;
+	  justify-content: left;
+    }
     .card.show {
       animation: slideUp 1s forwards;
     }
